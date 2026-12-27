@@ -1,0 +1,4 @@
+/twoways
+*.test
+*.out
+*.prof
