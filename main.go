@@ -382,10 +382,13 @@ func cmdRun(args []string) error {
 	if st.Snapshot {
 		saved = state.Done
 	}
-	if saved == 0 && state.Intent == nil {
+	switch {
+	case state.Intent != nil:
+		fmt.Printf("Resuming %s with %s after event %d. %s was started but not saved.\n", name, st.Name, saved, state.Intent.Call())
+	case saved > 0:
+		fmt.Printf("Resuming %s with %s after event %d.\n", name, st.Name, saved)
+	default:
 		fmt.Printf("Starting %s with %s.\n", name, st.Name)
-	} else {
-		fmt.Printf("Resuming %s with %s after %d saved events.\n", name, st.Name, saved)
 	}
 	res, err := engine.Run(p, s.Input, state, st, "run", printer{w}, 10_000, hooks)
 	var refused *engine.RefusedError
