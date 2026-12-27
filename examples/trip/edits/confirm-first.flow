@@ -1,0 +1,13 @@
+// Ask the customer before holding anything
+package flow
+
+func workflow(trip record) record {
+	ok := wait("customer.confirm", trip.price)
+	if !ok {
+		return record{"booked": false}
+	}
+	step("flight.hold", trip.flight)
+	step("hotel.hold", trip.hotel)
+	step("payments.charge", trip.customer, trip.price)
+	return record{"booked": true}
+}

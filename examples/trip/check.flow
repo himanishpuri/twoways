@@ -1,0 +1,61 @@
+// Rules every finished trip booking must follow.
+package flow
+
+func count(effects list, label string) int {
+	n := 0
+	for _, e := range effects {
+		if e.label == label {
+			n++
+		}
+	}
+	return n
+}
+
+// cancels counts cancellations of the hold with this result.
+func cancels(effects list, kind string, hold any) int {
+	n := 0
+	for _, e := range effects {
+		if e.label == kind+".cancel" && e.args[0] == hold {
+			n++
+		}
+	}
+	return n
+}
+
+func check(effects list, result record) string {
+	charges := count(effects, "payments.charge")
+	for _, kind := range (list{"flight", "hotel", "car"}) {
+		holds := count(effects, kind+".hold")
+		if holds > 1 {
+			return kind + " held " + str(holds) + " times"
+		}
+		cancelled := count(effects, kind+".cancel")
+		if result.booked {
+			if cancelled > 0 {
+				return "trip booked, but the " + kind + " was cancelled"
+			}
+			continue
+		}
+		if cancelled != holds {
+			return kind + " cancelled " + str(cancelled) + " times for " + str(holds) + " holds"
+		}
+		for _, e := range effects {
+			if e.label == kind+".hold" && cancels(effects, kind, e.result) != 1 {
+				return kind + " hold " + str(e.result) + " was never released"
+			}
+		}
+	}
+	if result.booked {
+		if charges != 1 {
+			return "customer charged " + str(charges) + " times"
+		}
+		if count(effects, "flight.hold") != 1 || count(effects, "hotel.hold") != 1 {
+			return "trip booked without holding both a flight and a hotel"
+		}
+		return ""
+	}
+	if charges > 0 {
+		return "customer charged for a trip that was not booked"
+	}
+	return ""
+}

@@ -1,0 +1,15 @@
+// Send the receipt before shipping
+package flow
+
+func workflow(order record) record {
+	total := 0
+	for _, item := range order.items {
+		total += item.price * item.qty
+	}
+	step("stock.reserve", order.id)
+	payment := step("payments.charge", order.id, total)
+	wait("warehouse.packed", order.id)
+	step("email.receipt", order.email, total)
+	step("shipping.send", order.id, order.address)
+	return record{"order": order.id, "paid": total, "payment": payment}
+}

@@ -1,0 +1,15 @@
+// Include the number of refunds in the summary email
+package flow
+
+func workflow(batch record) record {
+	paid := 0
+	for _, refund := range batch.refunds {
+		ok := wait("manager.approve", refund.id, refund.amount)
+		if ok {
+			step("bank.refund", refund.id, refund.amount)
+			paid += refund.amount
+		}
+	}
+	step("email.summary", batch.manager, paid, len(batch.refunds))
+	return record{"paid": paid}
+}

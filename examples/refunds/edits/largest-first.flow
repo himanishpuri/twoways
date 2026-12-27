@@ -1,0 +1,23 @@
+// Handle the refunds in reverse order, so the largest comes first
+package flow
+
+func reversed(xs list) list {
+	out := list{}
+	for i := len(xs) - 1; i >= 0; i-- {
+		out = append(out, xs[i])
+	}
+	return out
+}
+
+func workflow(batch record) record {
+	paid := 0
+	for _, refund := range reversed(batch.refunds) {
+		ok := wait("manager.approve", refund.id, refund.amount)
+		if ok {
+			step("bank.refund", refund.id, refund.amount)
+			paid += refund.amount
+		}
+	}
+	step("email.summary", batch.manager, paid)
+	return record{"paid": paid}
+}

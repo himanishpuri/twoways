@@ -1,0 +1,10 @@
+{
+  "title": "Online checkout: reserve stock, charge the card, wait for packing, ship, send a receipt",
+  "input": {
+    "id": "o-1001",
+    "email": "mia@example.com",
+    "address": "12 Hill Road",
+    "items": [{"price": 30, "qty": 2}, {"price": 40, "qty": 1}]
+  },
+  "replies": {}
+}

@@ -1,0 +1,60 @@
+// Rules every finished checkout must follow.
+package flow
+
+func count(effects list, label string) int {
+	n := 0
+	for _, e := range effects {
+		if e.label == label {
+			n++
+		}
+	}
+	return n
+}
+
+// first returns the position of the first call with this label, or -1.
+func first(effects list, label string) int {
+	for i, e := range effects {
+		if e.label == label {
+			return i
+		}
+	}
+	return -1
+}
+
+func check(effects list, result record) string {
+	charges := count(effects, "payments.charge")
+	if charges != 1 {
+		return "customer charged " + str(charges) + " times"
+	}
+	reserves := count(effects, "stock.reserve")
+	if reserves != 1 {
+		return "stock reserved " + str(reserves) + " times"
+	}
+	shipments := count(effects, "shipping.send")
+	if shipments != 1 {
+		return "order shipped " + str(shipments) + " times"
+	}
+	receipts := count(effects, "email.receipt")
+	if receipts != 1 {
+		return str(receipts) + " receipts sent"
+	}
+	if count(effects, "warehouse.packed") == 0 {
+		return "shipped without waiting for packing"
+	}
+	ship := first(effects, "shipping.send")
+	if ship < first(effects, "warehouse.packed") {
+		return "shipped before packing finished"
+	}
+	if ship < first(effects, "payments.charge") {
+		return "shipped before payment"
+	}
+	paid := effects[first(effects, "payments.charge")].args[1]
+	receipt := effects[first(effects, "email.receipt")].args[1]
+	if receipt != paid {
+		return "receipt says " + str(receipt) + ", customer paid " + str(paid)
+	}
+	if result.paid != paid {
+		return "result says " + str(result.paid) + " was paid, customer paid " + str(paid)
+	}
+	return ""
+}

@@ -1,0 +1,16 @@
+// Give every order ten percent off
+package flow
+
+func workflow(order record) record {
+	total := 0
+	for _, item := range order.items {
+		total += item.price * item.qty
+	}
+	total = total - total/10
+	step("stock.reserve", order.id)
+	payment := step("payments.charge", order.id, total)
+	wait("warehouse.packed", order.id)
+	step("shipping.send", order.id, order.address)
+	step("email.receipt", order.email, total)
+	return record{"order": order.id, "paid": total, "payment": payment}
+}

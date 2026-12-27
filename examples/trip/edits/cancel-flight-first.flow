@@ -1,0 +1,15 @@
+// Cancel the flight before the hotel
+package flow
+
+func workflow(trip record) record {
+	flight := step("flight.hold", trip.flight)
+	hotel := step("hotel.hold", trip.hotel)
+	ok := wait("customer.confirm", trip.price)
+	if !ok {
+		step("flight.cancel", flight)
+		step("hotel.cancel", hotel)
+		return record{"booked": false}
+	}
+	step("payments.charge", trip.customer, trip.price)
+	return record{"booked": true}
+}

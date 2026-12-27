@@ -1,0 +1,59 @@
+// Rules every finished refund batch must follow.
+package flow
+
+// approvedBefore reports whether refund id was approved before position at.
+func approvedBefore(effects list, at int, id string) bool {
+	for i, e := range effects {
+		if i >= at {
+			return false
+		}
+		if e.label == "manager.approve" && e.args[0] == id && e.result == true {
+			return true
+		}
+	}
+	return false
+}
+
+func payments(effects list, id string) int {
+	n := 0
+	for _, e := range effects {
+		if e.label == "bank.refund" && e.args[0] == id {
+			n++
+		}
+	}
+	return n
+}
+
+func check(effects list, result record) string {
+	paid := 0
+	summaries := 0
+	summary := 0
+	for i, e := range effects {
+		if e.label == "bank.refund" {
+			if !approvedBefore(effects, i, e.args[0]) {
+				return "refund " + e.args[0] + " paid without approval"
+			}
+			paid += e.args[1]
+		}
+		if e.label == "manager.approve" && e.result == true {
+			n := payments(effects, e.args[0])
+			if n != 1 {
+				return "refund " + e.args[0] + " approved but paid " + str(n) + " times"
+			}
+		}
+		if e.label == "email.summary" {
+			summaries++
+			summary = e.args[1]
+		}
+	}
+	if summaries != 1 {
+		return str(summaries) + " summary emails sent"
+	}
+	if summary != paid {
+		return "summary says " + str(summary) + " was refunded, bank paid " + str(paid)
+	}
+	if result.paid != paid {
+		return "result says " + str(result.paid) + " was refunded, bank paid " + str(paid)
+	}
+	return ""
+}

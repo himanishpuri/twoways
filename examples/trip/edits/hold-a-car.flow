@@ -1,0 +1,17 @@
+// Also hold a rental car, and cancel it first if the customer says no
+package flow
+
+func workflow(trip record) record {
+	flight := step("flight.hold", trip.flight)
+	hotel := step("hotel.hold", trip.hotel)
+	car := step("car.hold", trip.customer)
+	ok := wait("customer.confirm", trip.price)
+	if !ok {
+		step("car.cancel", car)
+		step("hotel.cancel", hotel)
+		step("flight.cancel", flight)
+		return record{"booked": false}
+	}
+	step("payments.charge", trip.customer, trip.price)
+	return record{"booked": true}
+}

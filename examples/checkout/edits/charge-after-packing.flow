@@ -1,0 +1,15 @@
+// Charge the card after the warehouse has packed the order
+package flow
+
+func workflow(order record) record {
+	total := 0
+	for _, item := range order.items {
+		total += item.price * item.qty
+	}
+	step("stock.reserve", order.id)
+	wait("warehouse.packed", order.id)
+	payment := step("payments.charge", order.id, total)
+	step("shipping.send", order.id, order.address)
+	step("email.receipt", order.email, total)
+	return record{"order": order.id, "paid": total, "payment": payment}
+}

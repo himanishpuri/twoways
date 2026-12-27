@@ -1,0 +1,15 @@
+// Rename the variable hotel to room
+package flow
+
+func workflow(trip record) record {
+	flight := step("flight.hold", trip.flight)
+	room := step("hotel.hold", trip.hotel)
+	ok := wait("customer.confirm", trip.price)
+	if !ok {
+		step("hotel.cancel", room)
+		step("flight.cancel", flight)
+		return record{"booked": false}
+	}
+	step("payments.charge", trip.customer, trip.price)
+	return record{"booked": true}
+}

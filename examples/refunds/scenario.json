@@ -1,0 +1,10 @@
+{
+  "title": "Refund batch: a manager approves each refund, approved ones are paid, then a summary email goes out",
+  "input": {
+    "manager": "sam@example.com",
+    "refunds": [{"id": "r1", "amount": 25}, {"id": "r2", "amount": 40}, {"id": "r3", "amount": 2500}]
+  },
+  "replies": {
+    "manager.approve(\"r3\",2500)": false
+  }
+}

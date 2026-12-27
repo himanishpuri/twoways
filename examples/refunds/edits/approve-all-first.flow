@@ -1,0 +1,19 @@
+// Ask for every approval first, then pay the approved refunds
+package flow
+
+func workflow(batch record) record {
+	approved := list{}
+	for _, refund := range batch.refunds {
+		ok := wait("manager.approve", refund.id, refund.amount)
+		if ok {
+			approved = append(approved, refund)
+		}
+	}
+	paid := 0
+	for _, refund := range approved {
+		step("bank.refund", refund.id, refund.amount)
+		paid += refund.amount
+	}
+	step("email.summary", batch.manager, paid)
+	return record{"paid": paid}
+}

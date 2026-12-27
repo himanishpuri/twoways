@@ -1,0 +1,10 @@
+{
+  "title": "Trip booking: hold a flight and a hotel, ask the customer, then charge or cancel both holds",
+  "input": {"customer": "c-7", "flight": "DEL-BOM", "hotel": "Sea View", "price": 900},
+  "replies": {
+    "flight.hold": "F1",
+    "hotel.hold": "H1",
+    "car.hold": "C1",
+    "customer.confirm": false
+  }
+}
