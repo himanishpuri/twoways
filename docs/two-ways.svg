@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" aria-label="A checkout pauses after packing. The new code moves the charge after packing. Replay refuses; snapshot charges the customer again.">
+  <style>
+    text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1f2328}
+    .muted{fill:#59636e}
+    .box{fill:#f6f8fa;stroke:#8c959f;stroke-width:1.5}
+    .todo{fill:none;stroke:#8c959f;stroke-width:1.5;stroke-dasharray:5 4}
+    .bad{fill:#ffebe9;stroke:#cf222e;stroke-width:2}
+    .line{stroke:#8c959f;stroke-width:1.5;fill:none}
+    .card{fill:#f6f8fa;stroke:#d1d9e0}
+    @media (prefers-color-scheme:dark){
+      text{fill:#e6edf3}
+      .muted{fill:#9198a1}
+      .box,.card{fill:#151b23}
+      .card{stroke:#30363d}
+      .bad{fill:#3c1618}
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#8c959f"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#2f81f7"/>
+    </marker>
+  </defs>
+
+  <!-- row 1: old code -->
+  <text x="20" y="40" font-size="15" font-weight="700">Old code</text>
+  <text x="20" y="60" font-size="13" class="muted">paused here</text>
+  <g font-size="14" text-anchor="middle">
+    <rect class="box" x="170" y="22" width="118" height="42" rx="8"/><text x="229" y="48">reserve</text>
+    <rect class="box" x="312" y="22" width="118" height="42" rx="8"/><text x="371" y="48">charge</text>
+    <rect class="box" x="454" y="22" width="118" height="42" rx="8"/><text x="513" y="48">packed</text>
+    <rect class="todo" x="640" y="22" width="118" height="42" rx="8"/><text x="699" y="48" class="muted">ship</text>
+    <rect class="todo" x="782" y="22" width="118" height="42" rx="8"/><text x="841" y="48" class="muted">receipt</text>
+  </g>
+  <path class="line" d="M288 43H310" marker-end="url(#arrow)"/>
+  <path class="line" d="M430 43H452" marker-end="url(#arrow)"/>
+  <rect x="595" y="18" width="7" height="50" rx="3.5" fill="#d4a72c"/>
+  <rect x="609" y="18" width="7" height="50" rx="3.5" fill="#d4a72c"/>
+  <text x="605" y="12" font-size="13" text-anchor="middle" font-weight="700" fill="#d4a72c" style="fill:#d4a72c">pause</text>
+
+  <!-- row 2: new code -->
+  <text x="20" y="160" font-size="15" font-weight="700">New code</text>
+  <text x="20" y="180" font-size="13" class="muted">deployed while</text>
+  <text x="20" y="196" font-size="13" class="muted">paused</text>
+  <g font-size="14" text-anchor="middle">
+    <rect class="box" x="170" y="142" width="118" height="42" rx="8"/><text x="229" y="168">reserve</text>
+    <rect class="box" x="312" y="142" width="118" height="42" rx="8"/><text x="371" y="168">packed</text>
+    <rect class="bad" x="454" y="142" width="118" height="42" rx="8"/><text x="513" y="168">charge</text>
+    <rect class="box" x="640" y="142" width="118" height="42" rx="8"/><text x="699" y="168">ship</text>
+    <rect class="box" x="782" y="142" width="118" height="42" rx="8"/><text x="841" y="168">receipt</text>
+  </g>
+  <path class="line" d="M288 163H310" marker-end="url(#arrow)"/>
+  <path class="line" d="M430 163H452" marker-end="url(#arrow)"/>
+  <path class="line" d="M572 163H638" marker-end="url(#arrow)"/>
+  <path class="line" d="M758 163H780" marker-end="url(#arrow)"/>
+  <!-- snapshot jump: from the pause to just after packed in the new code -->
+  <path d="M605 72C605 118 450 108 440 138" fill="none" stroke="#2f81f7" stroke-width="3" marker-end="url(#arrow-blue)"/>
+  <text x="640" y="114" font-size="13" fill="#2f81f7" style="fill:#2f81f7">snapshot resumes right after "packed"</text>
+
+  <!-- row 3: outcomes -->
+  <rect class="card" x="20" y="226" width="450" height="184" rx="10"/>
+  <rect x="20" y="226" width="8" height="184" rx="4" fill="#8c959f"/>
+  <text x="46" y="258" font-size="17" font-weight="700">Replay: refuses</text>
+  <g font-size="14">
+    <text x="46" y="290">Reruns the new code from the top and feeds it</text>
+    <text x="46" y="312">the saved results. Event 2 was "charge", but the</text>
+    <text x="46" y="334">new code asks for "packed". The history no longer</text>
+    <text x="46" y="356">fits, so it stops before touching anything.</text>
+    <text x="46" y="388" class="muted">Safe, but the order is stuck until someone acts.</text>
+  </g>
+  <rect class="card" x="490" y="226" width="450" height="184" rx="10"/>
+  <rect x="490" y="226" width="8" height="184" rx="4" fill="#cf222e"/>
+  <text x="516" y="258" font-size="17" font-weight="700">Snapshot: charges twice</text>
+  <g font-size="14">
+    <text x="516" y="290">Restores the saved variables at the same spot</text>
+    <text x="516" y="312">in the new code, right after "packed". The next</text>
+    <text x="516" y="334">step there is "charge", so the card is charged</text>
+    <text x="516" y="356">again. Every normal test of the new code passes.</text>
+    <text x="516" y="388" class="muted">Finishes without an error. The customer paid twice.</text>
+  </g>
+</svg>

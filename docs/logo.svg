@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 160" role="img" aria-label="twoways">
+  <style>.t{fill:#1f2328}@media (prefers-color-scheme:dark){.t{fill:#e6edf3}}</style>
+  <rect x="78" y="40" width="9" height="80" rx="4.5" fill="#8c959f"/>
+  <rect x="94" y="40" width="9" height="80" rx="4.5" fill="#8c959f"/>
+  <g fill="none" stroke-width="9" stroke-linecap="round">
+    <path d="M28 80C44 18 138 18 150 70" stroke="#2f81f7"/>
+    <path d="M28 80C44 142 138 142 150 90" stroke="#2da44e" stroke-dasharray="0.1 17"/>
+  </g>
+  <circle cx="28" cy="80" r="13" fill="#d4a72c"/>
+  <circle cx="154" cy="80" r="15" fill="#2f81f7"/>
+  <text class="t" x="196" y="102" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="66" font-weight="700" letter-spacing="-2">twoways</text>
+</svg>
