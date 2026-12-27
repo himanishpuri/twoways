@@ -17,6 +17,7 @@ h4{margin:.75rem 0 .25rem;font-size:.9rem;color:var(--muted);font-weight:600}
 p{margin:.25rem 0}
 .legend{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem;list-style:none;margin:.75rem 0;padding:0}
 .legend li{white-space:nowrap}
+@media (max-width:480px){.legend li{white-space:normal}}
 .sw{display:inline-block;width:1.4rem;text-align:center;font-weight:700}
 .ok{color:var(--ok)}
 .refused{color:var(--refused)}
@@ -33,13 +34,22 @@ p{margin:.25rem 0}
 .counts{margin-left:.5rem;color:var(--muted);font-size:.8rem}
 .calls{display:flex;flex-wrap:wrap;gap:.25rem .75rem;color:var(--muted)}
 .calls ol{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin:0;padding:0;list-style:none}
-.calls li::before{content:attr(data-n) ". ";color:var(--muted)}
+.calls ol{counter-reset:ev}
+.calls li{counter-increment:ev}
+.calls li::before{content:counter(ev) ". "}
+.grid{display:flex;flex-wrap:wrap;gap:0 2.5rem;align-items:flex-start}
+.grid .heat{min-width:0;max-width:100%}
 .wrap{overflow-x:auto;max-width:100%;padding-bottom:.25rem}
 table{border-collapse:collapse}
 th,td{padding:2px 3px;text-align:center;font-weight:400}
 thead th{color:var(--muted);font-size:.8rem}
 tbody th{text-align:left;font-weight:600;white-space:nowrap;padding-right:.5rem}
 .cell{width:2rem;height:2rem;padding:0;border:1px solid currentColor;border-radius:4px;background:transparent;font:inherit;font-weight:700;cursor:pointer}
+.cell.ok,.cell.refused,.cell.wrong{color:#fff}
+.cell.ok{background:var(--ok)}
+.cell.refused{background:var(--refused)}
+.cell.failed{background:var(--failed);color:#1f2328;border-color:var(--failed)}
+.cell.wrong{background:var(--wrong)}
 .cell:hover,.cell:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
 details{margin:.5rem 0}
 summary{cursor:pointer;color:var(--muted)}
@@ -51,7 +61,7 @@ summary{cursor:pointer;color:var(--muted)}
 #panel dl{margin:0}
 #panel dt{color:var(--muted);font-size:.8rem;margin-top:.4rem}
 #panel dd{margin:0}
-#panel pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.5rem;font-size:.8rem}
+#panel pre{tab-size:4;white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.5rem;font-size:.8rem}
 @media (max-width:480px){body{padding:.75rem}.bar-row .name{min-width:6rem}.bar{width:100%}}
 </style>
 </head>
@@ -78,18 +88,18 @@ summary{cursor:pointer;color:var(--muted)}
 {{range .Scenarios}}
 <h2>{{.Title}} <small>{{.Name}}</small></h2>
 <div class="calls">
-<span>old code's calls:</span>
-<ol>{{range $i, $c := .Calls}}<li data-n="{{$i}}">{{$c}}</li>{{end}}</ol>
+<span>The old code's calls, one event each:</span>
+<ol>{{range .Calls}}<li>{{.}}</li>{{end}}</ol>
 </div>
 <p class="dropped">generated edits dropped: duplicate {{.Dropped.Duplicate}}, compile {{.Dropped.Compile}}, crash {{.Dropped.Crash}}, rules {{.Dropped.Rules}}</p>
 
 <h3>Written edits</h3>
-{{range .Written}}{{template "heat" .}}{{end}}
+<div class="grid">{{range .Written}}{{template "heat" .}}{{end}}</div>
 
 {{if .Generated}}
 <details>
 <summary>{{.GeneratedEdit}} generated edits</summary>
-{{range .Generated}}{{template "heat" .}}{{end}}
+<div class="grid">{{range .Generated}}{{template "heat" .}}{{end}}</div>
 </details>
 {{end}}
 {{end}}
