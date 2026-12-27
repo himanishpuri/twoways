@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>twoways report</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--panel:#f6f8fa;--ok:#2da44e;--refused:#8c959f;--failed:#d4a72c;--wrong:#cf222e}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#30363d;--panel:#151b23}}
+*{box-sizing:border-box}
+body{margin:0;padding:1.5rem;background:var(--bg);color:var(--fg);font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{margin:0 0 .25rem;font-size:1.6rem}
+h2{margin:2rem 0 .5rem;font-size:1.2rem}
+h2 small{color:var(--muted);font-weight:400}
+h3{margin:1.5rem 0 .5rem;font-size:1rem}
+h4{margin:.75rem 0 .25rem;font-size:.9rem;color:var(--muted);font-weight:600}
+p{margin:.25rem 0}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem;list-style:none;margin:.75rem 0;padding:0}
+.legend li{white-space:nowrap}
+.sw{display:inline-block;width:1.4rem;text-align:center;font-weight:700}
+.ok{color:var(--ok)}
+.refused{color:var(--refused)}
+.failed{color:var(--failed)}
+.wrong{color:var(--wrong)}
+.bar-row{margin:.35rem 0}
+.bar-row .name{display:inline-block;min-width:8rem;font-weight:600}
+.bar{display:inline-flex;vertical-align:middle;width:min(30rem,70%);height:1rem;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--panel)}
+.bar span{display:block;height:100%}
+.bar .ok{background:var(--ok)}
+.bar .refused{background:var(--refused)}
+.bar .failed{background:var(--failed)}
+.bar .wrong{background:var(--wrong)}
+.counts{margin-left:.5rem;color:var(--muted);font-size:.8rem}
+.calls{display:flex;flex-wrap:wrap;gap:.25rem .75rem;color:var(--muted)}
+.calls ol{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin:0;padding:0;list-style:none}
+.calls li::before{content:attr(data-n) ". ";color:var(--muted)}
+.wrap{overflow-x:auto;max-width:100%;padding-bottom:.25rem}
+table{border-collapse:collapse}
+th,td{padding:2px 3px;text-align:center;font-weight:400}
+thead th{color:var(--muted);font-size:.8rem}
+tbody th{text-align:left;font-weight:600;white-space:nowrap;padding-right:.5rem}
+.cell{width:2rem;height:2rem;padding:0;border:1px solid currentColor;border-radius:4px;background:transparent;font:inherit;font-weight:700;cursor:pointer}
+.cell:hover,.cell:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+details{margin:.5rem 0}
+summary{cursor:pointer;color:var(--muted)}
+.dropped{color:var(--muted);font-size:.85rem}
+#panel{position:fixed;right:1rem;bottom:1rem;width:min(26rem,calc(100vw - 2rem));max-height:65vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
+#panel.open{display:block}
+#panel h3{margin:0 2rem .5rem 0}
+#p-close{position:absolute;right:.5rem;top:.5rem;border:0;background:transparent;color:var(--fg);font-size:1.3rem;cursor:pointer}
+#panel dl{margin:0}
+#panel dt{color:var(--muted);font-size:.8rem;margin-top:.4rem}
+#panel dd{margin:0}
+#panel pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.5rem;font-size:.8rem}
+@media (max-width:480px){body{padding:.75rem}.bar-row .name{min-width:6rem}.bar{width:100%}}
+</style>
+</head>
+<body>
+<h1>twoways report</h1>
+<p>Each run pauses the old workflow, deploys an edited version and records whether the edit resumed safely.</p>
+
+<ul class="legend">
+<li><span class="sw ok">✓</span>ok: finished and every rule holds</li>
+<li><span class="sw refused">–</span>refused: declined to resume before touching anything</li>
+<li><span class="sw failed">!</span>failed: stopped with an error</li>
+<li><span class="sw wrong">✗</span>wrong: finished but broke a rule</li>
+</ul>
+
+<h2>Totals</h2>
+{{range .Totals}}
+<div class="bar-row">
+<span class="name">{{.Name}}</span>
+<span class="bar" role="img" aria-label="{{.Label}}">{{range .Segments}}<span class="{{.Class}}" style="width:{{.Pct}}%"></span>{{end}}</span>
+<span class="counts">{{range .Segments}}<span class="{{.Class}}">{{.Symbol}} {{.Count}}</span> {{end}}</span>
+</div>
+{{end}}
+
+{{range .Scenarios}}
+<h2>{{.Title}} <small>{{.Name}}</small></h2>
+<div class="calls">
+<span>old code's calls:</span>
+<ol>{{range $i, $c := .Calls}}<li data-n="{{$i}}">{{$c}}</li>{{end}}</ol>
+</div>
+<p class="dropped">generated edits dropped: duplicate {{.Dropped.Duplicate}}, compile {{.Dropped.Compile}}, crash {{.Dropped.Crash}}, rules {{.Dropped.Rules}}</p>
+
+<h3>Written edits</h3>
+{{range .Written}}{{template "heat" .}}{{end}}
+
+{{if .Generated}}
+<details>
+<summary>{{.GeneratedEdit}} generated edits</summary>
+{{range .Generated}}{{template "heat" .}}{{end}}
+</details>
+{{end}}
+{{end}}
+
+<aside id="panel" aria-live="polite">
+<button id="p-close" type="button" aria-label="close">×</button>
+<h3 id="p-title"></h3>
+<dl>
+<dt>pause</dt><dd id="p-pause"></dd>
+<dt>strategy</dt><dd id="p-strategy"></dd>
+<dt>verdict</dt><dd id="p-verdict"></dd>
+<dt>reason</dt><dd id="p-reason"></dd>
+</dl>
+<pre id="p-source"></pre>
+</aside>
+
+<script type="application/json" id="blob">{{.Blob}}</script>
+<script>
+const data = JSON.parse(document.getElementById('blob').textContent);
+const edits = {};
+for (const e of data.edits) edits[e.id] = e;
+const panel = document.getElementById('panel');
+const out = id => document.getElementById(id);
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button.cell');
+  if (!b) return;
+  const e = edits[b.dataset.edit];
+  const c = e.cells[b.dataset.strategy][b.dataset.pause];
+  out('p-title').textContent = e.title;
+  out('p-pause').textContent = c.pause;
+  out('p-strategy').textContent = c.strategy;
+  out('p-verdict').textContent = c.verdict;
+  out('p-reason').textContent = c.reason;
+  out('p-source').textContent = e.source;
+  panel.classList.add('open');
+});
+document.getElementById('p-close').addEventListener('click', () => panel.classList.remove('open'));
+</script>
+</body>
+</html>
+
+{{define "heat"}}
+<section class="heat">
+<h4>{{.Name}}</h4>
+<div class="wrap"><table>
+<thead><tr><th>edit</th>{{range .Pauses}}<th>{{.}}</th>{{end}}</tr></thead>
+<tbody>
+{{range .Rows}}<tr><th title="{{.Title}}">{{.Name}}</th>{{range .Cells}}<td><button class="cell {{.Class}}" type="button" data-edit="{{.EditID}}" data-strategy="{{.StrategyIdx}}" data-pause="{{.PauseIdx}}" aria-label="{{.Label}}">{{.Symbol}}</button></td>{{end}}</tr>
+{{end}}
+</tbody>
+</table></div>
+</section>
+{{end}}
