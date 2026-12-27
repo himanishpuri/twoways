@@ -16,7 +16,7 @@ twoways contains a small durable workflow engine that can recover both ways. It 
 
 <p align="center"><img src="docs/heatmap.png" alt="Heatmaps for the checkout example: one grid per strategy, rows are edits, columns are pause points, cells are ok, refused, failed or wrong." width="900"></p>
 
-Three example workflows, 13 hand-written edits and 78 generated ones, 10 pause points each, 5 strategies: **4,550 resumed runs**. Each strategy below covers 910 of them. ([full interactive report](docs/report.html), produced by the command in [Try it](#try-it))
+Three example workflows, 13 hand-written edits and 78 generated ones, 10 pause points each, 5 strategies: **4,550 resumed runs**. Each strategy below covers 910 of them. Open [docs/report.html](docs/report.html) in a browser for the full interactive report; the sweep command in [Try it](#try-it) rebuilds it.
 
 | Strategy | ok | refused | failed | wrong |
 |---|---:|---:|---:|---:|
